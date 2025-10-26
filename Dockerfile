@@ -1,0 +1,33 @@
+# Use Python 3.13 as base
+FROM python:3.13-slim
+
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+# Set work directory
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    default-libmysqlclient-dev \
+    build-essential \
+    pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python packages
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install gunicorn mysqlclient whitenoise
+
+# Copy project
+COPY . .
+
+# Create media and static directories
+RUN mkdir -p media static
+
+# Collect static files
+RUN python FTC/manage.py collectstatic --noinput
+
+# Run gunicorn
+CMD ["gunicorn", "--chdir", "FTC", "--bind", "0.0.0.0:8000", "FTC.wsgi:application"]

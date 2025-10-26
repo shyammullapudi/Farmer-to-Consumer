@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    command: >
+      sh -c "cd FTC &&
+             python manage.py migrate &&
+             gunicorn --bind 0.0.0.0:8000 FTC.wsgi:application"
+    volumes:
+      - .:/app
+      - static_volume:/app/FTC/static
+      - media_volume:/app/FTC/media
+    ports:
+      - "8000:8000"
+    environment:
+      - DJANGO_SETTINGS_MODULE=FTC.settings_prod
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-default_dev_only_key}
+      - ALLOWED_HOSTS=localhost,127.0.0.1
+      - USE_SQLITE=${USE_SQLITE:-0}
+      - DB_NAME=${DB_NAME:-ftc}
+      - DB_USER=${DB_USER:-root}
+      - DB_PASSWORD=${DB_PASSWORD:-dbpassword}
+      - DB_HOST=${DB_HOST:-db}
+      - EMAIL_HOST_USER=${EMAIL_HOST_USER:-}
+      - EMAIL_HOST_PASSWORD=${EMAIL_HOST_PASSWORD:-}
+      - GOOGLE_OAUTH_CLIENT_ID=${GOOGLE_OAUTH_CLIENT_ID:-}
+      - GOOGLE_OAUTH_CLIENT_SECRET=${GOOGLE_OAUTH_CLIENT_SECRET:-}
+    depends_on:
+      - db
+
+  db:
+    image: mysql:8
+    volumes:
+      - mysql_data:/var/lib/mysql
+    environment:
+      - MYSQL_DATABASE=${DB_NAME:-ftc}
+      - MYSQL_USER=${DB_USER:-root}
+      - MYSQL_PASSWORD=${DB_PASSWORD:-dbpassword}
+      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD:-rootpassword}
+    ports:
+      - "3306:3306"
+
+volumes:
+  mysql_data:
+  static_volume:
+  media_volume:

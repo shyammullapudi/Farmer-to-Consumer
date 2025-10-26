@@ -1,0 +1,19 @@
+# Docker and Python
+__pycache__
+*.pyc
+.env
+.venv/
+
+# Database
+*.sqlite3
+db.sqlite3
+
+# Media and static
+media/*
+!media/.gitkeep
+static/*
+!static/.gitkeep
+
+# IDE
+.vscode/
+.idea/

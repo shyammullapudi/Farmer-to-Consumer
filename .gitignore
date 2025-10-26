@@ -1,0 +1,22 @@
+# Project Files
+__pycache__/
+*.pyc
+.env
+.venv/
+
+# Database
+*.sqlite3
+db.sqlite3
+
+# Media and Static
+media/*
+!media/.gitkeep
+static/*
+!static/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+
+# Docker
+.docker/
